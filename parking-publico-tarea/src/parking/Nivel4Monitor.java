@@ -1,0 +1,146 @@
+
+package parking;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * NIVEL 4 · El mismo parking con un MONITOR hecho a mano:
+ * synchronized + wait() + notifyAll().
+ */
+public class Nivel4Monitor {
+
+    static class Parking {
+        private final int capacidad;
+        private int libres;
+        private int maxDentro = 0;
+        private int recaudado = 0;
+
+        Parking(int capacidad) {
+            this.capacidad = capacidad;
+            this.libres = capacidad;
+        }
+
+        /** Espera hasta que haya una plaza libre y la ocupa. */
+        synchronized int entrar() throws InterruptedException {
+            // TODO 4a
+            while (libres == 0) {
+                Util.log("espera: parking lleno");
+                wait();
+            }
+
+            libres--;
+            maxDentro = Math.max(maxDentro, capacidad - libres);
+            return libres;
+        }
+
+        /** Libera la plaza, cobra y avisa a los que esperan. */
+        synchronized int salir(int euros) {
+            recaudado += euros;
+            libres++;
+
+            // TODO 4b
+            notifyAll();
+
+            return libres;
+        }
+
+        // TODO 4c: todos los getters sincronizados
+        synchronized int getLibres() {
+            return libres;
+        }
+
+        synchronized int getMaxDentro() {
+            return maxDentro;
+        }
+
+        synchronized int getRecaudado() {
+            return recaudado;
+        }
+    }
+
+    public static void main(String[] args) throws InterruptedException {
+        final int PLAZAS = 3, COCHES = 8, TARIFA = 2;
+
+        Parking parking = new Parking(PLAZAS);
+        List<Thread> coches = new ArrayList<>();
+
+        for (int i = 1; i <= COCHES; i++) {
+            coches.add(new Thread(() -> {
+                try {
+                    int quedan = parking.entrar();
+                    Util.log("ENTRA. Libres: " + quedan);
+
+                    Util.dormir(Util.azar(200, 500));
+
+                    quedan = parking.salir(TARIFA);
+                    Util.log("paga y SALE. Libres: " + quedan);
+
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+            }, "Coche-" + i));
+        }
+
+        // Panel luminoso
+        Thread panel = new Thread(() -> {
+            while (!Thread.currentThread().isInterrupted()) {
+                StringBuilder sb = new StringBuilder(
+                        "LIBRES " + parking.getLibres() + " |"
+                );
+
+                for (Thread c : coches) {
+                    sb.append(' ')
+                            .append(c.getName().replace("Coche-", "C"))
+                            .append('=')
+                            .append(abreviar(c.getState()));
+                }
+
+                Util.log(sb.toString());
+                Util.dormir(150);
+            }
+        }, "Panel");
+
+        panel.setDaemon(true);
+        panel.start();
+
+        coches.forEach(Thread::start);
+
+        for (Thread c : coches) {
+            c.join();
+        }
+
+        panel.interrupt();
+        panel.join();
+
+        System.out.println("\n===== CIERRE DEL NIVEL 4 =====");
+
+        Util.comprobar(
+                "Han aparcado los " + COCHES + " coches (recaudado "
+                        + parking.getRecaudado() + " €)",
+                parking.getRecaudado() == COCHES * TARIFA
+        );
+
+        Util.comprobar(
+                "Nunca hubo más coches que plazas (máximo "
+                        + parking.getMaxDentro() + "/" + PLAZAS + ")",
+                parking.getMaxDentro() <= PLAZAS
+        );
+
+        Util.comprobar(
+                "Al cerrar quedan " + PLAZAS + " plazas libres",
+                parking.getLibres() == PLAZAS
+        );
+    }
+
+    static String abreviar(Thread.State s) {
+        return switch (s) {
+            case NEW -> "NEW";
+            case RUNNABLE -> "RUN";
+            case BLOCKED -> "BLK";
+            case WAITING -> "WAIT";
+            case TIMED_WAITING -> "TWAIT";
+            case TERMINATED -> "FIN";
+        };
+    }
+}
