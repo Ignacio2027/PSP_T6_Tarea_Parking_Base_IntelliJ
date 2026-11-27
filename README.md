@@ -16,9 +16,12 @@ PSP · Tema 6 · 2.º A DAM · Curso 2026/2027
 
 Las capturas muestran la salida final de IntelliJ con todas las comprobaciones en OK.
 
-- Nivel 2: pendiente de adjuntar captura de la consola.
-- Nivel 3: pendiente de adjuntar captura de la consola.
-- Nivel 4: pendiente de adjuntar captura de la consola.
+- Nivel 2: <img width="527" height="182" alt="image" src="https://github.com/user-attachments/assets/5e90ccd3-1a69-40db-ab17-0282ffb30a2e" />
+
+- Nivel 3: <img width="580" height="201" alt="image" src="https://github.com/user-attachments/assets/3676b6dc-1bf5-4751-8603-46b6227241e1" />
+
+- Nivel 4: <img width="469" height="146" alt="image" src="https://github.com/user-attachments/assets/8603465e-bce7-4559-9d54-17ee78416d6d" />
+
 
 ## Respuestas a «Para pensar»
 
